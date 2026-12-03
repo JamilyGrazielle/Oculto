@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo Oculto dos Sentidos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festa entre amigos, leve e clara; nada de enfeite que atrapalhe o preenchimento.
+   IDEA: a etiqueta de presente de Natal: cartão branco com fita, cada sentido com sua cor.
+   PICTURE: o próprio formulário de palpites, logo abaixo do título; os cinco sentidos como etiquetas coloridas.
+   COLOUR and TYPE: verde-pinheiro dominante na faixa do topo, branco, vermelho de fita como destaque; Fredoka nos títulos, Nunito no texto.
+   LAYOUT: uma coluna calma até 860px; tabela vira cartões no celular; abas Responder / Painel. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f7f5,#0b1512);--card:light-dark(#ffffff,#13211c);--ink:light-dark(#14211c,#e8f0ec);
+  --muted:light-dark(#5b6b64,#9db1a8);--line:light-dark(#dbe4df,#24362f);
+  --pine:light-dark(#0d4a3a,#0a3a2d);--pine-ink:#f2fbf6;--red:light-dark(#d62839,#ff5466);
+  --ok:light-dark(#127a4b,#4fd18f);--okbg:light-dark(#e3f5ec,#123526);--bad:light-dark(#b42318,#ff7a6e);--badbg:light-dark(#fdeceb,#3a1714);
+  --field:light-dark(#f7faf8,#0f1b17);
+  --v:#d99a00;--a:#7a4fd6;--o:#0e9f6e;--p:#e23d5b;--t:#2b7bd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+.top{background:var(--pine);color:var(--pine-ink);padding:28px max(5vw,16px) 0;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:var(--red)}
+.top .in{max-width:860px;margin:0 auto;position:relative;z-index:1}
+.top h1{font-size:clamp(30px,6vw,46px)}
+.top p{margin:8px 0 18px;color:#cfe7dc;max-width:60ch}
+.senses{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border-radius:999px;background:#ffffff;color:#14211c;font-weight:700;font-size:14px}
+.tag svg{width:18px;height:18px}
+.tabs{display:flex;gap:6px}
+.tabs a{padding:12px 18px 14px;border-radius:12px 12px 0 0;color:#e2f2ea;text-decoration:none;font-weight:800;min-height:44px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+main{max-width:860px;margin:0 auto;padding:22px max(4vw,16px) 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:4px}
+.hint{color:var(--muted);margin:2px 0 14px;font-size:15px}
+.people{display:flex;flex-wrap:wrap;gap:8px}
+.people label{position:relative}
+.people input{position:absolute;opacity:0;pointer-events:none}
+.people span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--field);font-weight:800;cursor:pointer}
+.people input:checked+span{border-color:var(--pine);background:var(--pine);color:var(--pine-ink)}
+:root[data-theme=dark] .people input:checked+span{border-color:#2f8f6f}
+.people input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.people .done{font-size:12px;color:var(--ok)}
+.people input:checked+span .done{color:#bdf0d6}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:800;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.nm{font-weight:800;white-space:nowrap}
+select{width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+select:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+tr.me td{color:var(--muted)}
+.mine{font-size:14px;font-style:italic}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:12px;border:0;background:var(--red);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.msg{font-weight:700;font-size:15px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.warn{color:#b86e00}
+:root[data-theme=dark] .msg.warn{color:#f5b450}
+.note{background:var(--field);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted)}
+.stat{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(34px,7vw,48px);font-weight:600;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;background:var(--field);border:1px solid var(--line);color:var(--muted)}
+.chip.yes{background:var(--okbg);color:var(--ok);border-color:transparent}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2em minmax(0,7.5em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rank .pos{font-family:Fredoka,sans-serif;font-size:22px;color:var(--muted)}
+.rank li:first-child .pos{color:var(--red)}
+.rank .who{font-weight:800}
+.bar{height:14px;border-radius:7px;background:var(--field);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pine);border-radius:7px}
+:root[data-theme=dark] .bar i{background:#2f8f6f}
+.rank .pts{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+details.det{border-top:1px solid var(--line);padding:6px 0}
+details.det summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px}
+.y{color:var(--ok);font-weight:800}.n{color:var(--bad);font-weight:800}
+.ans{display:block;font-size:13px;color:var(--muted)}
+.s-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+details.org{margin-top:8px}
+details.org>summary{cursor:pointer;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;min-height:44px;display:flex;align-items:center}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;gap:6px}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.2em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:6.8em;margin-inline-start:-7.2em;white-space:normal;color:var(--muted);font-size:13px;font-weight:700;padding-top:10px}
+  .stack td.nm{padding-inline-start:0;font-size:18px}.stack td.nm::before{display:none}
+  .stack tr{border-bottom:1px solid var(--line)}
+  .rank li{grid-template-columns:1.6em minmax(0,1fr) 4.2em}.rank .pts{grid-column:3;grid-row:1}.rank .bar{grid-column:2/4;grid-row:2}
+  .tabs a{padding:10px 14px 12px}
+}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .6s ease}}
+/* ---- revelação (palco) ---- */
+.show{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;color:#f2fbf6;
+  background:radial-gradient(120% 80% at 50% 0%,#1d6b55 0%,#0b3b2e 45%,#06221b 100%);overflow:hidden}
+.show canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.show .bar2{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px)}
+.show .bar2 h2{font-size:20px;flex:1}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#ffffff40}.dots i.on{background:#fff}
+.x{min-height:44px;min-width:44px;border-radius:12px;border:1.5px solid #ffffff55;background:transparent;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:0 14px}
+.x:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.stage{position:relative;z-index:1;flex:1;min-height:0;text-align:center;overflow:hidden}
+.fit{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;width:min(820px,calc(100% - 24px));transform:translate(-50%,-50%);transform-origin:50% 50%}
+.stage .kicker{font-weight:800;color:#bfe6d5;font-size:18px}
+.stage .huge{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(34px,min(9vw,9vh),76px);line-height:1.02;margin:6px 0 16px;text-wrap:balance}
+.stage .q{font-weight:800;font-size:18px;margin:10px 0 6px;color:#e6f6ee}
+.stage select{max-width:360px;background:#ffffff;color:#14211c;border:0;font-weight:700;font-size:18px;min-height:52px}
+.lock{width:84px;height:84px}
+.roll{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(44px,min(12vw,12vh),96px);color:#ffd166;min-height:1.2em}
+.mini{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.mini .chip{background:#ffffff1a;color:#e6f6ee;border:0}
+.mini .chip.yes{background:#7cf0b033;color:#bdf7d8}
+.mini button.chip{cursor:pointer;font:inherit;font-weight:700;font-size:14px;min-height:36px}
+.small{font-size:14px;color:#bfe6d5;margin-top:10px}
+.gift{width:min(200px,40vw,26vh);height:auto;filter:drop-shadow(0 18px 30px #0008)}
+.sense{display:inline-flex;align-items:center;gap:14px;padding:14px 26px 14px 18px;border-radius:24px;background:#fff;color:#14211c;font-family:Fredoka,sans-serif;font-size:clamp(28px,6vw,46px);font-weight:600;box-shadow:0 18px 40px #0007}
+.sense svg{width:1.4em;height:1.4em}
+.to{font-size:clamp(20px,4vw,28px);margin:18px 0 6px;color:#cfe7dc;font-weight:700}
+.friend{font-family:Fredoka,sans-serif;font-size:clamp(36px,8vw,64px);font-weight:600;color:#ffd166}
+.guesses{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px;max-width:760px}
+.g{padding:6px 12px;border-radius:999px;background:#ffffff1a;font-weight:700;font-size:15px;white-space:nowrap}
+.g b{margin-left:4px}.g .y2{color:#7cf0b0}.g .n2{color:#ff9b91}
+.nav{position:relative;z-index:2;display:flex;justify-content:center;gap:10px;padding:14px max(4vw,16px) max(18px,env(safe-area-inset-bottom))}
+.nav .btn{min-width:150px}@media(max-width:480px){.nav .btn{min-width:0;flex:1 1 0;max-width:240px;padding:10px 12px}}.nav .btn.ghost{background:transparent;color:#fff;border:1.5px solid #ffffff55}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;width:min(720px,100%);margin-top:10px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pod .nm2{font-family:Fredoka,sans-serif;font-size:clamp(18px,4vw,26px);font-weight:600}
+.pod .col{width:100%;max-height:30vh;border-radius:16px 16px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;font-family:Fredoka,sans-serif;font-weight:600;color:#14211c;height:0}
+.pod .col .n3{font-size:clamp(30px,6vw,46px);line-height:1}
+.pod .col small{font-size:15px;font-family:Nunito,sans-serif;font-weight:800}
+.p1 .col{background:linear-gradient(#ffe08a,#f2b705)}.p2 .col{background:linear-gradient(#f1f5f9,#b9c4cf)}.p3 .col{background:linear-gradient(#f6c59a,#cd7f32)}
+.crown{font-size:34px;line-height:1}
+.rest{list-style:none;margin:18px 0 0;padding:0;width:min(520px,100%);text-align:left}
+.rest li{display:flex;justify-content:space-between;padding:8px 14px;border-radius:12px;background:#ffffff14;margin-top:6px;font-weight:800}
+@media(prefers-reduced-motion:no-preference){
+  .pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+  .rise{animation:rise .6s ease-out both}
+  .shake{animation:shake 1s ease-in-out infinite}
+  .pod .col{transition:height 1.2s cubic-bezier(.2,1,.3,1)}
+  @keyframes pop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+  @keyframes rise{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
+  @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(3deg)}}
+}
+.later{visibility:hidden}
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:#0009}
+.modal .box{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 60px #0006}
+.modal h3{font-size:24px;margin-bottom:6px}
+.modal ul{list-style:none;margin:12px 0;padding:0}
+.modal li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700}
+.modal li span:last-child{text-align:right;color:var(--muted)}
+.modal .actions{justify-content:flex-end}
+@media(min-width:1500px){.top,main{zoom:1.35}}
+@media(min-width:1400px) and (min-height:800px){.show .bar2,.nav{zoom:1.6}}
+@media(max-width:480px){.show .bar2 h2{display:none}.show .bar2 .dots{flex:1}}
+.susp{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(70px,min(16vw,16vh),140px);line-height:1;color:#ffd166;margin:10px 0}
+.lockcard{text-align:center;padding:34px 20px}
+.lockcard svg{width:72px;height:72px;color:var(--pine)}
+:root[data-theme=dark] .lockcard svg{color:#4fd18f}
+.lockcard h2{font-size:26px;margin:10px 0 6px}
+.people input:disabled+span{opacity:.6;cursor:not-allowed}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <h1>Amigo Oculto dos Sentidos</h1>
+    <p>Cada um tirou uma pessoa e um sentido. Adivinhe o que os outros tiraram.</p>
+    <div class="senses" id="senseTags"></div>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#responder" id="tabR">Responder</a>
+      <a href="#painel" id="tabP">Painel</a>
+      <a href="#gerencia" id="tabG">Gerência</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="note" id="conn">Conectando…</p>
+
+  <section id="vResp">
+    <div class="card" id="whoCard">
+      <h2>Quem é você?</h2>
+      <p class="hint">Escolha seu nome. Quem já deu o palpite fica travado.</p>
+      <div class="people" id="who" role="radiogroup" aria-label="Quem é você"></div>
+    </div>
+    <div class="card" id="formCard" hidden>
+      <h2 id="formTitle">Seus palpites</h2>
+      <p class="hint">Para cada pessoa, o sentido que ela tirou e quem ela tirou. O que você escolhe some das outras linhas. Um dos cinco sentidos saiu duas vezes.</p>
+      <table class="stack" id="guessT">
+        <thead><tr><th>Pessoa</th><th>Sentido que tirou</th><th>Quem tirou</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="actions">
+        <button class="btn" id="save" type="button">Salvar e travar</button>
+        <button class="btn alt" id="cancel" type="button">Não sou eu</button>
+        <span class="msg" id="saveMsg" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="card lockcard" id="lockCard" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
+      <h2 id="lockTitle">Palpite guardado</h2>
+      <p class="hint">Ninguém consegue ver o que foi marcado. Passe o aparelho para a próxima pessoa.</p>
+      <button class="btn" id="nextPerson" type="button">Próxima pessoa</button>
+    </div>
+    <div class="card note" id="closedCard" hidden>A brincadeira já começou, então os palpites estão fechados. Acompanhe pelo Painel.</div>
+  </section>
+
+  <section id="vPainel" hidden>
+    <div class="card">
+      <div class="stat"><span class="big" id="count">0</span><span>de <b id="total">6</b> já deram o palpite</span></div>
+      <div class="chips" id="whoDone"></div>
+      <p class="hint" id="gameMsg" style="margin:12px 0 0"></p>
+    </div>
+    <div class="card" id="waitCard">
+      <h2>Resultado</h2>
+      <p class="hint">O ranking aparece aqui quando o último presente for revelado. Cada sentido certo vale 1 ponto e cada pessoa certa vale mais 1, até 10 pontos.</p>
+    </div>
+    <div id="results" hidden>
+      <div class="card">
+        <div class="actions" style="margin:0 0 8px;justify-content:space-between"><h2>Ranking</h2><a class="btn alt" href="#revelacao">Assistir à revelação</a></div>
+        <ol class="rank" id="rank"></ol>
+      </div>
+      <div class="card"><h2>O que cada um acertou</h2><div id="detail"></div></div>
+      <div class="card"><h2>Gabarito</h2>
+        <table class="stack" id="gabView"><thead><tr><th>Pessoa</th><th>Sentido</th><th>Tirou</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="show" id="vShow" hidden aria-label="Brincadeira">
+  <canvas id="fx"></canvas>
+  <div class="bar2"><h2 id="showTitle">Gerência</h2><div class="dots" id="dots"></div><button class="x" id="mute" type="button" aria-pressed="false">Som ligado</button><button class="x" id="closeShow" type="button">Fechar</button></div>
+  <div class="stage" id="stage" aria-live="polite"><div class="fit" id="fit"></div></div>
+  <div class="nav" id="nav"></div>
+</section>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box"><h3 id="mTitle"></h3><div id="mBody"></div>
+    <div class="actions"><button class="btn alt" id="mNo" type="button">Quero revisar</button><button class="btn" id="mYes" type="button">Sim, tenho certeza</button></div></div>
+</div>
+
+<script>
+{
+const PESSOAS = [["jamily","Jamily"],["lauro","Lauro"],["kaillane","Kaillane"],["franciele","Franciele"],["samuel","Samuel"],["salete","Salete"]];
+const NOME = Object.fromEntries(PESSOAS);
+const IDS = PESSOAS.map((p) => p[0]);
+const ICON = {
+  Visão:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  Audição:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.2-2.6 4.1-3.6 6.1-.7 1.5-1 3.4-3.4 3.4a3 3 0 0 1-3-3"/><path d="M9.5 9.8a2.5 2.5 0 0 1 5 0c0 1.6-1.6 2-2.2 3.2"/></svg>',
+  Olfato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c0 5-1.6 8-4.2 10.6a3 3 0 0 0 2.2 5.1c.9 0 1.5-.4 2-1 .5.6 1.1 1 2 1a3 3 0 0 0 2.2-5.1C13.6 11 12 8 12 3"/><path d="M10 16.2h.01M14 16.2h.01"/></svg>',
+  Paladar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 11c2.3-3 5-3.6 6.7-2.4L12 10l2.8-1.4c1.7-1.2 4.4-.6 6.7 2.4-2.2 4.2-5.6 6.5-9.5 6.5S4.7 15.2 2.5 11z"/><path d="M2.5 11h19"/><path d="M9.5 11c0 2.6 1.1 4 2.5 4s2.5-1.4 2.5-4" fill="currentColor" fill-opacity=".25"/></svg>',
+  Tato:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 12V6.5a1.5 1.5 0 0 1 3 0V11"/><path d="M10.5 10.5V4.5a1.5 1.5 0 0 1 3 0v6"/><path d="M13.5 10.5V6a1.5 1.5 0 0 1 3 0v5"/><path d="M16.5 11V9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.7-2.3L3.9 15a1.6 1.6 0 0 1 2.5-2l1.1 1.3"/></svg>'
+};
+const COR = {Visão:"var(--v)",Audição:"var(--a)",Olfato:"var(--o)",Paladar:"var(--p)",Tato:"var(--t)"};
+const HEX = {Visão:"#f2b705",Audição:"#9b6dff",Olfato:"#22c38e",Paladar:"#ff5d73",Tato:"#4b9bff"};
+const SENTIDOS = Object.keys(ICON);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[(Math.random() * a.length) | 0];
+
+/* ---------- sons (gerados na hora, sem arquivos) ---------- */
+const som = (() => {
+  let ac = null, mudo = false, ruido = null, ultimoBoom = 0;
+  try { mudo = localStorage.getItem("amigo-mudo") === "1"; } catch (_) {}
+  function ctx() {
+    if (mudo) return null;
+    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { ac = new AC(); } catch (_) { return null; } }
+    if (ac.state === "suspended") ac.resume().catch(() => {});
+    return ac;
+  }
+  function noise(a) { if (ruido) return ruido; const b = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (ruido = b); }
+  function tom(f, t, dur, tipo = "sine", vol = 0.18, f2) {
+    const a = ctx(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + t;
+    o.type = tipo; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function chiado(t, dur, vol, filtro, freq, q = 1) {
+    const a = ctx(); if (!a) return; const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime + t;
+    src.buffer = noise(a); f.type = filtro; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f).connect(g).connect(a.destination); src.start(t0, Math.random()); src.stop(t0 + dur + 0.05);
+  }
+  return {
+    get mudo() { return mudo; },
+    alternar() { mudo = !mudo; try { localStorage.setItem("amigo-mudo", mudo ? "1" : "0"); } catch (_) {} if (mudo && ac) ac.suspend().catch(() => {}); return mudo; },
+    destravar() { ctx(); },
+    guardado() { [523, 659, 784, 1047].forEach((f, i) => tom(f, i * 0.09, 0.45, "triangle", 0.16)); },
+    tick() { tom(1200, 0, 0.05, "square", 0.04); },
+    ding() { tom(880, 0, 0.6, "sine", 0.2); tom(1320, 0.08, 0.7, "sine", 0.12); },
+    pop() { tom(300, 0, 0.18, "sine", 0.25, 900); },
+    tada() { [392, 523, 659].forEach((f) => tom(f, 0, 0.18, "sawtooth", 0.06)); [523, 659, 784, 1047].forEach((f) => tom(f, 0.2, 0.9, "triangle", 0.12)); },
+    tambor(ms) { const n = Math.floor(ms / 55); for (let i = 0; i < n; i++) { const k = i / n; chiado(i * 0.055, 0.07, 0.08 + k * 0.32, "bandpass", 1800, 0.8); if (i % 2 === 0) tom(150, i * 0.055, 0.08, "sine", 0.06 + k * 0.18, 90); } },
+    prato() { chiado(0, 2.2, 0.35, "highpass", 5000); tom(110, 0, 0.6, "sine", 0.35, 50); },
+    assobio() { tom(700, 0, 0.7, "sine", 0.03, 2200); },
+    boom() { const t = performance.now(); if (t - ultimoBoom < 140) return; ultimoBoom = t; chiado(0, 1.1, 0.5, "lowpass", 500); chiado(0.05, 0.6, 0.12, "highpass", 3000); tom(80, 0, 0.5, "sine", 0.3, 40); }
+  };
+})();
+addEventListener("pointerdown", () => som.destravar(), { once: true });
+
+/* ---------- confirmação dentro da página ---------- */
+function confirmar(titulo, corpo, sim) {
+  return new Promise((ok) => {
+    $("mTitle").textContent = titulo; $("mBody").innerHTML = corpo; $("mYes").textContent = sim || "Sim, tenho certeza";
+    $("modal").hidden = false; $("mYes").focus();
+    const fim = (v) => { $("modal").hidden = true; $("mYes").onclick = $("mNo").onclick = null; ok(v); };
+    $("mYes").onclick = () => fim(true); $("mNo").onclick = () => fim(false);
+  });
+}
+
+let db = null, canWrite = true, palpites = {}, jogo = null, quem = null, salvo = null;
+const JOGO = "config/jogo";
+
+/* valores do banco: só aceitamos o que conhecemos */
+const limpo = (r) => {
+  const out = {};
+  for (const id of IDS) { const x = r && r[id]; if (!x || typeof x !== "object") continue;
+    out[id] = { sentido: SENTIDOS.includes(x.sentido) ? x.sentido : "", amigo: IDS.includes(x.amigo) ? x.amigo : "" }; }
+  return out;
+};
+function lerJogo(d) {
+  if (!d) return null;
+  const ordem = Array.isArray(d.ordem) ? [...new Set(d.ordem.filter((i) => IDS.includes(i)))] : [];
+  return { itens: limpo(d.itens), ordem, atual: IDS.includes(d.atual) ? d.atual : null, revelado: d.revelado === true };
+}
+const fechado = () => !!jogo;
+const completo = () => jogo && IDS.every((i) => jogo.itens[i] && jogo.itens[i].sentido && jogo.itens[i].amigo);
+
+$("senseTags").innerHTML = SENTIDOS.map((s) => `<span class="tag"><span style="color:${COR[s]}">${ICON[s]}</span>${s}</span>`).join("");
+
+/* ---------- opções: cada pessoa uma vez; cada sentido uma vez, só um pode repetir ---------- */
+const optList = (pairs, v) => {
+  if (v && !pairs.some((p) => p[0] === v)) pairs = [[v, NOME[v] || v], ...pairs];
+  return `<option value="">Escolha…</option>` + pairs.map(([k, t]) => `<option value="${esc(k)}"${k === v ? " selected" : ""}>${esc(t)}</option>`).join("");
+};
+function livres(usadosS, usadosA, alvo) {
+  const cs = {}; usadosS.forEach((x) => x && (cs[x] = (cs[x] || 0) + 1));
+  const dupla = Object.values(cs).some((n) => n >= 2);
+  return {
+    s: SENTIDOS.filter((x) => !cs[x] || (cs[x] === 1 && !dupla)),
+    a: IDS.filter((x) => x !== alvo && !usadosA.includes(x))
+  };
+}
+function filtrar(tb) {
+  const rows = [...tb.querySelectorAll("tr[data-id]")];
+  const vals = rows.map((tr) => ({ id: tr.dataset.id, s: tr.querySelector("[data-k=sentido]").value, a: tr.querySelector("[data-k=amigo]").value }));
+  rows.forEach((tr, i) => {
+    const o = vals.filter((_, j) => j !== i), L = livres(o.map((x) => x.s), o.map((x) => x.a).filter(Boolean), vals[i].id);
+    tr.querySelector("[data-k=sentido]").innerHTML = optList(L.s.map((x) => [x, x]), vals[i].s);
+    tr.querySelector("[data-k=amigo]").innerHTML = optList(L.a.map((x) => [x, NOME[x]]), vals[i].a);
+  });
+}
+function lerTabela(tb) {
+  const r = {};
+  tb.querySelectorAll("tr[data-id]").forEach((tr) => { r[tr.dataset.id] = { sentido: tr.querySelector("[data-k=sentido]").value, amigo: tr.querySelector("[data-k=amigo]").value }; });
+  return r;
+}
+
+/* ---------- responder: um de cada vez, trava ao salvar ---------- */
+function renderResp() {
+  const aberto = !fechado();
+  $("closedCard").hidden = aberto || !!salvo;
+  $("whoCard").hidden = !aberto || !!salvo || !!quem;
+  $("lockCard").hidden = !salvo;
+  $("formCard").hidden = !aberto || !quem || !!salvo;
+  $("who").innerHTML = PESSOAS.map(([id, n]) => { const ja = !!palpites[id];
+    return `<label><input type="radio" name="quem" value="${id}"${ja ? " disabled" : ""}><span>${n}${ja ? ' <b class="done">✓ travado</b>' : ""}</span></label>`; }).join("");
+  if (salvo) $("lockTitle").textContent = `Palpite de ${NOME[salvo]} guardado`;
+}
+$("who").addEventListener("change", (e) => { quem = e.target.value; abrirForm(); });
+function abrirForm() {
+  $("formTitle").textContent = `Palpites de ${NOME[quem]}`;
+  $("guessT").tBodies[0].innerHTML = IDS.filter((id) => id !== quem).map((id) =>
+    `<tr data-id="${id}"><td class="nm">${NOME[id]}</td><td><select data-k="sentido" aria-label="Sentido que ${NOME[id]} tirou"></select></td><td><select data-k="amigo" aria-label="Quem ${NOME[id]} tirou"></select></td></tr>`).join("");
+  filtrar($("guessT"));
+  $("save").disabled = !db || !canWrite; $("saveMsg").textContent = "";
+  renderResp(); window.scrollTo({ top: 0 });
+}
+$("guessT").addEventListener("change", () => { filtrar($("guessT")); $("saveMsg").textContent = ""; });
+$("cancel").addEventListener("click", () => { quem = null; $("guessT").tBodies[0].innerHTML = ""; renderResp(); });
+$("nextPerson").addEventListener("click", () => { salvo = null; quem = null; renderResp(); window.scrollTo({ top: 0 }); });
+$("save").addEventListener("click", async () => {
+  if (!db || !quem || fechado()) return;
+  if (palpites[quem]) { $("saveMsg").className = "msg bad"; $("saveMsg").textContent = `${NOME[quem]} já tem palpite travado.`; return; }
+  const r = lerTabela($("guessT"));
+  const falta = Object.values(r).filter((x) => !x.sentido || !x.amigo).length;
+  if (falta) { $("saveMsg").className = "msg bad"; $("saveMsg").textContent = `Falta preencher ${falta} linha${falta > 1 ? "s" : ""}.`; return; }
+  const resumo = `<p class="hint">Depois de salvar não dá para mudar, e ninguém vai conseguir ver.</p><ul>${Object.entries(r).map(([id, x]) => `<li><span>${NOME[id]}</span><span>${esc(x.sentido)} · ${NOME[x.amigo]}</span></li>`).join("")}</ul>`;
+  if (!(await confirmar(`${NOME[quem]}, tem certeza dos seus palpites?`, resumo, "Sim, salvar e travar"))) return;
+  $("save").disabled = true; $("saveMsg").className = "msg"; $("saveMsg").textContent = "Salvando…";
+  try {
+    await db.doc("palpites/" + quem).set({ de: quem, respostas: r, em: Date.now() });
+    salvo = quem; quem = null; $("guessT").tBodies[0].innerHTML = ""; renderResp(); window.scrollTo({ top: 0 }); som.guardado();
+  } catch (e) {
+    $("saveMsg").className = "msg bad";
+    $("saveMsg").textContent = e && e.code === "invalid_argument" ? "Sem permissão para salvar nesta página." : "Não deu para salvar agora. Tente de novo.";
+    $("save").disabled = false;
+  }
+});
+
+/* ---------- pontos e painel ---------- */
+function pontos(de) {
+  const r = palpites[de]?.respostas || {}; let p = 0; const linhas = [];
+  for (const id of IDS) { if (id === de) continue;
+    const g = r[id] || {}, c = jogo.itens[id] || {}, s = !!g.sentido && g.sentido === c.sentido, a = !!g.amigo && g.amigo === c.amigo;
+    p += s + a; linhas.push({ id, g, c, s, a }); }
+  return { p, linhas };
+}
+const lista = () => IDS.filter((i) => palpites[i]).map((id) => ({ id, ...pontos(id) })).sort((x, y) => y.p - x.p || NOME[x.id].localeCompare(NOME[y.id]));
+const dot = (s) => s ? `<span class="s-dot" style="background:${COR[s]}"></span>${s}` : "—";
+function renderPainel() {
+  const feitos = IDS.filter((i) => palpites[i]);
+  $("count").textContent = feitos.length; $("total").textContent = IDS.length;
+  $("whoDone").innerHTML = PESSOAS.map(([id, n]) => `<span class="chip${palpites[id] ? " yes" : ""}">${palpites[id] ? "✓ " : ""}${n}</span>`).join("");
+  $("gameMsg").textContent = !jogo ? "A brincadeira ainda não começou." : jogo.revelado ? "A brincadeira terminou!" : `A brincadeira está rolando: ${jogo.ordem.length} de ${IDS.length} presentes revelados.`;
+  const rev = !!jogo && jogo.revelado && completo();
+  $("waitCard").hidden = rev; $("results").hidden = !rev;
+  if (!rev) return;
+  const l = lista(); let pos = 0, last = null;
+  $("rank").innerHTML = l.map((x, i) => { if (x.p !== last) { pos = i + 1; last = x.p; } return `<li><span class="pos">${pos}º</span><span class="who">${NOME[x.id]}</span><span class="bar"><i style="width:${x.p * 10}%"></i></span><span class="pts">${x.p} pts</span></li>`; }).join("") || `<li><span></span><span class="who">Ninguém deu palpite.</span></li>`;
+  $("detail").innerHTML = l.map((x) => `<details class="det"><summary>${NOME[x.id]} · ${x.p} de 10</summary>
+    <table class="stack"><thead><tr><th>Pessoa</th><th>Sentido</th><th>Quem tirou</th></tr></thead><tbody>${x.linhas.map((k) => `<tr><td class="nm">${NOME[k.id]}</td>
+    <td><span class="${k.s ? "y" : "n"}">${k.s ? "✓" : "✗"}</span> ${dot(k.g.sentido)}${k.s ? "" : `<span class="ans">certo: ${k.c.sentido || "—"}</span>`}</td>
+    <td><span class="${k.a ? "y" : "n"}">${k.a ? "✓" : "✗"}</span> ${k.g.amigo ? NOME[k.g.amigo] : "—"}${k.a ? "" : `<span class="ans">certo: ${k.c.amigo ? NOME[k.c.amigo] : "—"}</span>`}</td></tr>`).join("")}</tbody></table></details>`).join("");
+  $("gabView").tBodies[0].innerHTML = (jogo.ordem.length ? jogo.ordem : IDS).map((id) => `<tr><td class="nm">${NOME[id]}</td><td>${dot(jogo.itens[id]?.sentido)}</td><td>${jogo.itens[id]?.amigo ? NOME[jogo.itens[id].amigo] : "—"}</td></tr>`).join("");
+}
+
+/* ---------- fogos e confete ---------- */
+const fx = (() => {
+  const cv = $("fx"), ctx = cv.getContext("2d"), pal = ["#ffd166", "#ff5d73", "#7cf0b0", "#7aa7ff", "#c59bff", "#ffffff", "#ffb347"];
+  let P = [], R = [], run = false, rocketsUntil = 0, dpr = 1;
+  function size() { dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr; }
+  const fxResize = new ResizeObserver(size); fxResize.observe(cv);
+  function burst(x, y, n, cols, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * rnd(0.35, 1);
+    P.push({ k: 0, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, dec: rnd(0.010, 0.02), c: pick(cols), r: rnd(1.6, 3.2) * dpr }); } }
+  function confetti(n) { for (let i = 0; i < n; i++) P.push({ k: 1, x: rnd(0, cv.width), y: rnd(-cv.height * 0.4, -10), vx: rnd(-1, 1) * dpr, vy: rnd(2, 4.5) * dpr,
+    rot: rnd(0, 6), vr: rnd(-0.2, 0.2), w: rnd(6, 11) * dpr, h: rnd(10, 16) * dpr, c: pick(pal) }); }
+  function frame(t) {
+    const W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
+    if (t < rocketsUntil && Math.random() < 0.07) { if (Math.random() < 0.35) som.assobio(); R.push({ x: W * rnd(0.12, 0.88), y: H, vy: -H * rnd(0.011, 0.016), ty: H * rnd(0.12, 0.45), c: pick(pal) }); }
+    ctx.globalCompositeOperation = "lighter";
+    R = R.filter((r) => { r.y += r.vy; r.vy *= 0.99; ctx.fillStyle = r.c; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4 * dpr, 0, 7); ctx.fill();
+      if (r.y <= r.ty) { burst(r.x, r.y, 80, [r.c, "#ffffff", pick(pal)], 5.5 * dpr); som.boom(); return false; } return true; });
+    P = P.filter((q) => {
+      if (q.k === 0) { q.vx *= 0.985; q.vy = q.vy * 0.985 + 0.05 * dpr; q.x += q.vx; q.y += q.vy; q.life -= q.dec;
+        ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fill(); return q.life > 0; }
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+      q.x += q.vx + Math.sin(q.y / 30) * dpr; q.y += q.vy; q.rot += q.vr;
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = q.c; ctx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h * Math.abs(Math.cos(q.rot))); ctx.restore();
+      ctx.globalCompositeOperation = "lighter"; return q.y < H + 30; });
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    if (P.length || R.length || t < rocketsUntil) requestAnimationFrame(frame); else run = false;
+  }
+  const start = () => { if (!run) { run = true; requestAnimationFrame(frame); } };
+  return {
+    at(el, cols, n = 90) { if (RM || !el) return; const b = el.getBoundingClientRect(), c = cv.getBoundingClientRect();
+      burst((b.left - c.left + b.width / 2) * dpr, (b.top - c.top + b.height / 2) * dpr, n, cols, 6 * dpr); start(); },
+    fireworks(ms) { if (RM) return; rocketsUntil = performance.now() + ms; confetti(180); start(); },
+    stop() { rocketsUntil = 0; P = []; R = []; ctx.clearRect(0, 0, cv.width, cv.height); }
+  };
+})();
+
+/* ---------- palco: cabe sempre na tela ---------- */
+function encaixar() {
+  const st = $("stage"), f = $("fit");
+  const k = Math.min(1.8, (st.clientHeight - 24) / f.offsetHeight, (st.clientWidth - 24) / f.offsetWidth);
+  f.style.transform = `translate(-50%,-50%) scale(${k > 0 ? k : 1})`;
+}
+const fitObs = new ResizeObserver(encaixar); fitObs.observe($("stage")); fitObs.observe($("fit"));
+let timers = [];
+function clearT() { timers.forEach(clearTimeout); timers = []; }
+function depois(ms, fn) { timers.push(setTimeout(fn, RM ? 0 : ms)); }
+function ver(id, cls) { const e = $(id); if (!e) return null; e.classList.remove("later"); if (cls) e.classList.add(cls); return e; }
+function palco(html, botoes) {
+  clearT(); fx.stop();
+  $("fit").innerHTML = html;
+  $("nav").innerHTML = botoes.map((b, i) => `<button class="btn${b.alt ? " ghost" : ""}" type="button" data-i="${i}"${b.off ? " disabled" : ""}>${esc(b.t)}</button>`).join("");
+  acoes = botoes.map((b) => b.go);
+  encaixar(); requestAnimationFrame(encaixar);
+  const prim = $("nav").querySelector(".btn:not(.ghost):not(:disabled)"); if (prim) prim.focus({ preventScroll: true });
+}
+let acoes = [];
+$("nav").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b && acoes[+b.dataset.i]) acoes[+b.dataset.i](); });
+$("fit").addEventListener("change", (e) => { if (e.target.matches("select")) vezMudou(); });
+const GIFT = `<svg class="gift" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="186" rx="70" ry="8" fill="#0005"/>
+  <rect x="34" y="84" width="132" height="96" rx="10" fill="#d62839"/><rect x="34" y="84" width="132" height="22" fill="#00000022"/>
+  <rect x="24" y="64" width="152" height="30" rx="8" fill="#ef4054"/><rect x="88" y="64" width="24" height="116" fill="#ffd166"/>
+  <path d="M100 64c-22-28-52-24-48-6 3 12 30 10 48 6zM100 64c22-28 52-24 48-6-3 12-30 10-48 6z" fill="#ffd166"/>
+  <rect x="24" y="64" width="152" height="6" rx="3" fill="#ffffff44"/></svg>`;
+function pontinhos(n, feito) { $("dots").innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < feito ? "on" : ""}"></i>`).join(""); }
+
+/* bloco reutilizado: o presente de uma pessoa sendo revelado */
+function htmlPresente(id, kicker) {
+  const c = jogo.itens[id] || {};
+  const chips = IDS.filter((g) => g !== id && palpites[g]).map((g) => { const r = palpites[g].respostas[id] || {}, s = r.sentido === c.sentido, a = r.amigo === c.amigo;
+    return `<span class="g">${NOME[g]} <b class="${s ? "y2" : "n2"}">${s ? "✓" : "✗"} sentido</b> <b class="${a ? "y2" : "n2"}">${a ? "✓" : "✗"} pessoa</b></span>`; }).join("");
+  return `<p class="kicker">${esc(kicker)}</p><p class="huge rise">${NOME[id]} tirou…</p>
+    <div id="sv" class="later"><span class="sense"><span style="color:${HEX[c.sentido] || "#333"}">${ICON[c.sentido] || ""}</span>${c.sentido || "?"}</span></div>
+    <p id="tv" class="to later">e vai presentear</p><p id="fv" class="friend later">${c.amigo ? NOME[c.amigo] : "?"}</p>
+    <div id="gv" class="guesses later">${chips || '<span class="g">Ninguém deu palpite sobre essa pessoa.</span>'}</div>`;
+}
+function animarPresente(id) {
+  const c = jogo.itens[id] || {};
+  depois(900, () => { som.pop(); fx.at(ver("sv", "pop"), [HEX[c.sentido] || "#fff", "#ffffff", "#ffd166"]); });
+  depois(1700, () => ver("tv", "rise"));
+  depois(2300, () => { som.tada(); fx.at(ver("fv", "pop"), ["#ffd166", "#ffffff", "#ff5d73"], 120); });
+  depois(3100, () => ver("gv", "rise"));
+}
+function htmlRanking() {
+  const l = lista(), top = [l[1], l[0], l[2]], cls = ["p2", "p1", "p3"], alt = (x) => x ? 60 + x.p * 16 : 0;
+  const venc = l[0] ? l.filter((x) => x.p === l[0].p).map((x) => NOME[x.id]).join(" e ") + "!" : "Ninguém deu palpite";
+  return `<p class="kicker">E quem mais acertou foi…</p><p class="susp shake" id="susp" aria-hidden="true">?</p><p class="huge later" id="venc">${venc}</p>
+    <div class="podium later" id="podio">${top.map((x, i) => x ? `<div class="pod ${cls[i]}">${i === 1 ? '<span class="crown" aria-hidden="true">★</span>' : ""}<span class="nm2">${NOME[x.id]}</span>
+      <div class="col" data-h="${alt(x)}"><span class="n3" data-n="${x.p}">0</span><small>pontos</small></div></div>` : "<div></div>").join("")}</div>
+    ${l.length > 3 ? `<ol class="rest later" id="resto">${l.slice(3).map((x, i) => `<li><span>${i + 4}º ${NOME[x.id]}</span><span>${x.p} pts</span></li>`).join("")}</ol>` : ""}`;
+}
+function animarRanking() {
+  som.tambor(RM ? 0 : 3000);
+  depois(3100, () => { som.prato(); const q = $("susp"); if (q) q.remove(); ver("venc", "pop"); fx.at($("venc"), ["#ffd166", "#ffffff", "#ff5d73", "#7cf0b0"], 160); ver("podio", "rise"); });
+  depois(3200, () => {
+    $("fit").querySelectorAll(".col").forEach((c) => (c.style.height = c.dataset.h + "px"));
+    $("fit").querySelectorAll("[data-n]").forEach((e) => { const fim = +e.dataset.n, t0 = performance.now();
+      const tick = (t) => { const k = Math.min(1, (t - t0) / 1200); e.textContent = Math.round(fim * k); if (k < 1) requestAnimationFrame(tick); };
+      RM ? (e.textContent = fim) : requestAnimationFrame(tick); });
+  });
+  depois(4300, () => { ver("resto", "rise"); fx.fireworks(10000); });
+}
+const fitDepoisDaColuna = () => depois(4600, encaixar);
+
+/* ---------- gerência ao vivo ---------- */
+let gChave = "", rolando = false, confirmaReset = false;
+async function gravar(novo) {
+  try { await db.doc(JOGO).set({ ...novo, em: Date.now() }); return true; }
+  catch (e) { const m = document.querySelector("#fit .small.err"); if (m) m.textContent = "Não deu para salvar agora. Tente de novo."; return false; }
+}
+function roleta(candidatos, fim) {
+  rolando = true; const alvo = pick(candidatos);
+  pontinhos(IDS.length, jogo ? jogo.ordem.length : 0);
+  palco(`${GIFT.replace('class="gift"', 'class="gift shake"')}<p class="kicker">Sorteando…</p><p class="roll" id="roll">${NOME[candidatos[0]]}</p>`, []);
+  if (RM || candidatos.length === 1) { rolando = false; fim(alvo); return; }
+  let i = 0, passo = 60; const roll = $("roll"), nomes = candidatos.map((c) => NOME[c]);
+  const gira = () => { roll.textContent = nomes[i++ % nomes.length]; som.tick(); passo *= 1.12;
+    if (passo < 420) timers.push(setTimeout(gira, passo));
+    else { roll.textContent = NOME[alvo]; roll.classList.add("pop"); som.ding(); fx.at(roll, ["#ffd166", "#ffffff", "#ff5d73"], 120); timers.push(setTimeout(() => { rolando = false; fim(alvo); }, 1400)); } };
+  gira();
+}
+function renderGerencia(forcar) {
+  if (rolando) return;
+  const chave = !jogo ? "intro" : jogo.revelado ? "fim" : `${jogo.atual}|${!!jogo.itens[jogo.atual]}|${jogo.ordem.length}`;
+  if (!forcar && chave === gChave) return; gChave = chave;
+  $("showTitle").textContent = "Gerência";
+  pontinhos(IDS.length, jogo ? jogo.ordem.length : 0);
+  if (!db) { palco(`<p class="huge">Sem conexão</p><p>Abra esta página no Claude para jogar.</p>`, [{ t: "Fechar", go: fechar }]); return; }
+  if (!jogo) {
+    const feitos = IDS.filter((i) => palpites[i]), faltam = IDS.filter((i) => !palpites[i]);
+    palco(`${GIFT.replace('class="gift"', 'class="gift shake"')}<p class="kicker">Amigo Oculto dos Sentidos</p><p class="huge">Hora da verdade!</p>
+      <p class="to">${feitos.length} de ${IDS.length} já deram o palpite.${faltam.length ? ` Falta${faltam.length > 1 ? "m" : ""}: ${faltam.map((i) => NOME[i]).join(", ")}.` : ""}</p>
+      <p class="small">Ao sortear, os palpites se fecham.</p>
+      ${feitos.length ? `<div class="mini" id="fixes">${feitos.map((i) => `<button class="chip" type="button" data-del="${i}">Refazer palpite de ${NOME[i]}</button>`).join("")}</div>` : ""}
+      <p class="small err"></p>`,
+      [{ t: "Sortear quem começa", go: () => roleta(IDS, (a) => gravar({ itens: {}, ordem: [], atual: a, revelado: false })) }]);
+    return;
+  }
+  if (jogo.revelado) {
+    if (!completo()) { palco(`<p class="huge">Faltam presentes</p>`, [{ t: "Fechar", go: fechar }]); return; }
+    palco(htmlRanking(), [{ t: "Recomeçar", alt: true, go: resetar }, { t: "Fechar", go: fechar }]);
+    animarRanking(); fitDepoisDaColuna(); return;
+  }
+  const at = jogo.atual;
+  if (at && !jogo.itens[at]) {
+    palco(`<p class="kicker">Presente ${jogo.ordem.length + 1} de ${IDS.length}</p><p class="huge pop">Vez de ${NOME[at]}!</p>
+      <p class="q">Qual sentido você tirou?</p><select id="vs" aria-label="Sentido que ${NOME[at]} tirou"></select>
+      <p class="q">Quem você tirou?</p><select id="va" aria-label="Quem ${NOME[at]} tirou"></select>
+      <p class="small err"></p>`,
+      [{ t: "Recomeçar", alt: true, go: resetar }, { t: "Revelar!", off: true, go: () => revelar(at) }]);
+    vezMudou(); return;
+  }
+  if (at && jogo.itens[at]) {
+    const amigo = jogo.itens[at].amigo, falta = IDS.filter((i) => !jogo.ordem.includes(i));
+    let botao, aviso = "";
+    if (!falta.length) botao = { t: "Ver o ranking!", go: () => gravar({ ...jogo, atual: null, revelado: true }) };
+    else if (!jogo.ordem.includes(amigo)) botao = { t: `Chamar ${NOME[amigo]}`, go: () => gravar({ ...jogo, atual: amigo }) };
+    else { aviso = `<p class="small">${NOME[amigo]} já foi. A roda fechou, então vamos sortear quem continua.</p>`;
+      botao = { t: "Sortear a próxima pessoa", go: () => roleta(falta, (a) => gravar({ ...jogo, atual: a })) }; }
+    palco(htmlPresente(at, `Presente ${jogo.ordem.length} de ${IDS.length}`) + `<div id="av" class="later">${aviso}</div><p class="small err"></p>`, [botao]);
+    animarPresente(at); depois(3300, () => ver("av", "rise")); return;
+  }
+  const falta = IDS.filter((i) => !jogo.ordem.includes(i));
+  palco(`<p class="huge">Quem continua?</p>`, [{ t: "Sortear a próxima pessoa", go: () => roleta(falta, (a) => gravar({ ...jogo, atual: a })) }]);
+}
+function vezMudou() {
+  const vs = $("vs"), va = $("va"); if (!vs || !va || !jogo) return;
+  const outros = Object.entries(jogo.itens).filter(([k]) => k !== jogo.atual).map(([, v]) => v);
+  const L = livres(outros.map((x) => x.sentido), outros.map((x) => x.amigo).filter(Boolean), jogo.atual);
+  const s = vs.value, a = va.value;
+  vs.innerHTML = optList(L.s.map((x) => [x, x]), s); va.innerHTML = optList(L.a.map((x) => [x, NOME[x]]), a);
+  const b = $("nav").querySelector(".btn:not(.ghost)"); if (b) b.disabled = !(vs.value && va.value);
+}
+async function revelar(at) {
+  const vs = $("vs"), va = $("va"); if (!vs.value || !va.value) return;
+  if (!(await confirmar("Tem certeza?", `<p class="hint">${NOME[at]} tirou <b>${esc(vs.value)}</b> e vai presentear <b>${NOME[va.value]}</b>. Depois de revelar não dá para mudar.</p>`, "Sim, revelar"))) return;
+  const itens = { ...jogo.itens, [at]: { sentido: vs.value, amigo: va.value } };
+  await gravar({ ...jogo, itens, ordem: [...jogo.ordem, at], atual: at });
+}
+function resetar() {
+  if (!confirmaReset) { confirmaReset = true; const b = [...$("nav").querySelectorAll(".ghost")].pop(); if (b) b.textContent = "Toque de novo para apagar tudo"; setTimeout(() => (confirmaReset = false), 4000); return; }
+  confirmaReset = false; db.doc(JOGO).delete().catch(() => {});
+}
+$("fit").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-del]"); if (!b || !db) return;
+  if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = `Apagar o palpite de ${NOME[b.dataset.del]}?`; return; }
+  await db.doc("palpites/" + b.dataset.del).delete().catch(() => {}); gChave = ""; renderGerencia(true);
+});
+
+/* ---------- reprise para todo mundo, depois do fim ---------- */
+let rPasso = 0;
+function renderReprise() {
+  $("showTitle").textContent = "Revelação";
+  if (!jogo || !jogo.revelado || !completo()) { pontinhos(0, 0); palco(`<p class="huge">Ainda não acabou</p><p class="to">A revelação fica disponível quando o último presente for aberto.</p>`, [{ t: "Fechar", go: fechar }]); return; }
+  const ordem = jogo.ordem.length === IDS.length ? jogo.ordem : IDS, n = ordem.length + 1;
+  pontinhos(n, rPasso + 1);
+  const voltar = { t: "Voltar", alt: true, off: rPasso === 0, go: () => { rPasso--; renderReprise(); } };
+  if (rPasso < ordem.length) { palco(htmlPresente(ordem[rPasso], `Presente ${rPasso + 1} de ${ordem.length}`), [voltar, { t: rPasso < ordem.length - 1 ? "Próximo" : "Ver o ranking", go: () => { rPasso++; renderReprise(); } }]); animarPresente(ordem[rPasso]); return; }
+  palco(htmlRanking(), [voltar, { t: "Fechar", go: fechar }]); animarRanking(); fitDepoisDaColuna();
+}
+
+/* ---------- rotas ---------- */
+function fechar() { location.hash = "#painel"; }
+$("closeShow").addEventListener("click", fechar);
+const rotSom = () => { $("mute").textContent = som.mudo ? "Som desligado" : "Som ligado"; $("mute").setAttribute("aria-pressed", String(som.mudo)); };
+$("mute").addEventListener("click", () => { som.alternar(); rotSom(); }); rotSom();
+function route() {
+  const h = location.hash, g = h === "#gerencia", r = h === "#revelacao", show = g || r, p = h === "#painel" || r;
+  $("vResp").hidden = p || g; $("vPainel").hidden = !p;
+  ["tabR", "tabP", "tabG"].forEach((t) => $(t).removeAttribute("aria-current"));
+  $(g ? "tabG" : p ? "tabP" : "tabR").setAttribute("aria-current", "page");
+  $("vShow").hidden = !show; document.body.style.overflow = show ? "hidden" : "";
+  if (g) { gChave = ""; renderGerencia(true); } else if (r) { rPasso = 0; renderReprise(); } else { clearT(); fx.stop(); rolando = false; }
+}
+addEventListener("hashchange", route);
+addEventListener("keydown", (e) => {
+  if (!$("modal").hidden) { if (e.key === "Escape") $("mNo").click(); return; }
+  if ($("vShow").hidden || e.target.matches("select")) return;
+  if (e.key === "Escape") fechar();
+  else if (e.key === "ArrowRight") { const b = $("nav").querySelector(".btn:not(.ghost):not(:disabled)"); if (b) { e.preventDefault(); b.click(); } }
+});
+
+/* ---------- dados ---------- */
+function tudo() { renderResp(); renderPainel(); if (location.hash === "#gerencia") renderGerencia(); }
+renderResp(); renderPainel(); route();
+
+(async () => {
+  const w = window.claude;
+  db = w && w.use ? await w.use("db").catch(() => null) : null;
+  if (!db) { $("conn").textContent = "Para salvar e jogar, abra esta página no Claude com sua conta conectada."; $("save").disabled = true; return; }
+  try { const user = await w.use("user"); const pode = user && user.can ? await user.can("data.write") : null;
+    if (pode === false) { canWrite = false; $("conn").textContent = "Você pode acompanhar, mas não salvar nesta página."; } } catch (_) {}
+  const ok = { p: false, g: false };
+  const timer = setTimeout(() => { if (!ok.p || !ok.g) $("conn").textContent = "Ainda não consegui carregar os dados. Eles aparecem assim que a conexão voltar."; }, 10000);
+  const pronto = () => { if (ok.p && ok.g) { clearTimeout(timer); if (canWrite) $("conn").hidden = true; } };
+  db.collection("palpites").onSnapshot((snap) => {
+    const novo = {};
+    snap.docs.forEach((d) => { if (!IDS.includes(d.id)) return; const x = d.data() || {}; novo[d.id] = { respostas: limpo(x.respostas), em: typeof x.em === "number" ? x.em : null }; });
+    palpites = novo; if (!snap.metadata.fromCache) ok.p = true; pronto();
+    if (location.hash === "#gerencia" && !jogo) gChave = "";
+    tudo();
+  }, () => { ok.p = true; pronto(); });
+  db.doc(JOGO).onSnapshot((snap) => {
+    jogo = snap.exists ? lerJogo(snap.data()) : null;
+    if (!snap.metadata.fromCache) ok.g = true; pronto(); tudo();
+    if (location.hash === "#revelacao") renderReprise();
+  }, () => { ok.g = true; pronto(); });
+  route();
+})();
+}
+</script>
+</body>
+</html>
