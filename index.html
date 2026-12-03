@@ -158,7 +158,7 @@ details.org>summary{cursor:pointer;font-family:Fredoka,sans-serif;font-size:20px
 .modal .actions{justify-content:flex-end}
 @media(min-width:1500px){.top,main{zoom:1.35}}
 @media(min-width:1400px) and (min-height:800px){.show .bar2,.nav{zoom:1.6}}
-@media(max-width:480px){.show .bar2 h2{display:none}.show .bar2 .dots{flex:1}}
+@media(max-width:480px){.show .bar2 h2{display:none}.show .bar2 .dots{display:none}.show .bar2{justify-content:flex-end;flex-wrap:wrap}}
 .susp{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(70px,min(16vw,16vh),140px);line-height:1;color:#ffd166;margin:10px 0}
 .lockcard{text-align:center;padding:34px 20px}
 .lockcard svg{width:72px;height:72px;color:var(--pine)}
@@ -238,7 +238,7 @@ details.org>summary{cursor:pointer;font-family:Fredoka,sans-serif;font-size:20px
 
 <section class="show" id="vShow" hidden aria-label="Brincadeira">
   <canvas id="fx"></canvas>
-  <div class="bar2"><h2 id="showTitle">Gerência</h2><div class="dots" id="dots"></div><button class="x" id="mute" type="button" aria-pressed="false">Som ligado</button><button class="x" id="closeShow" type="button">Fechar</button></div>
+  <div class="bar2"><h2 id="showTitle">Gerência</h2><div class="dots" id="dots"></div><button class="x" id="resetAll" type="button">Resetar tudo</button><button class="x" id="mute" type="button" aria-pressed="false">Som ligado</button><button class="x" id="closeShow" type="button">Fechar</button></div>
   <div class="stage" id="stage" aria-live="polite"><div class="fit" id="fit"></div></div>
   <div class="nav" id="nav"></div>
 </section>
@@ -620,6 +620,21 @@ $("fit").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-del]"); if (!b || !db) return;
   if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = `Apagar o palpite de ${NOME[b.dataset.del]}?`; return; }
   await db.doc("palpites/" + b.dataset.del).delete().catch(() => {}); gChave = ""; renderGerencia(true);
+});
+
+/* apaga palpites e brincadeira para começar do zero */
+$("resetAll").addEventListener("click", async () => {
+  if (!db) return;
+  const n = Object.keys(palpites).length;
+  const ok = await confirmar("Resetar tudo?", `<p class="hint">Isso apaga ${n} palpite${n === 1 ? "" : "s"}${jogo ? ", o sorteio e os presentes já revelados" : ""}. Não dá para desfazer.</p>`, "Sim, apagar tudo");
+  if (!ok) return;
+  $("resetAll").disabled = true;
+  try {
+    for (const id of IDS) await db.doc("palpites/" + id).delete();
+    await db.doc(JOGO).delete(); await db.doc("config/gabarito").delete();
+    salvo = null; quem = null; gChave = ""; renderResp(); renderGerencia(true);
+  } catch (e) { const m = document.querySelector("#fit .small.err"); if (m) m.textContent = "Não deu para apagar tudo agora. Tente de novo."; }
+  finally { $("resetAll").disabled = false; }
 });
 
 /* ---------- reprise para todo mundo, depois do fim ---------- */
